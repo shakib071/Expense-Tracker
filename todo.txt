@@ -1,0 +1,25 @@
+🔵 Next Up — Core Features
+
+Add Expense screen — form with save (title, amount, category, date, note)
+SQLite setup — save expenses locally (create DB, insert, fetch, delete)
+Wire home screen to real data — replace hardcoded numbers with SQLite data
+History screen — list all expenses, group by date, filter by category
+Set monthly budget from Profile screen — save to SQLite
+Charts screen — pie chart + bar chart with real data
+
+
+🟠 Cloud Sync
+
+Create expenses table in Supabase
+Sync expenses to Supabase on save
+Load expenses from Supabase on login / new device
+Show real user name + email in Profile (replace hardcoded "Rafiq Ahmed")
+
+
+⚪ Polish + Deploy
+
+Delete expense (swipe or long press)
+Budget alerts (warn at 70% and 90%)
+Export expenses as CSV
+App icon + splash screen
+Build APK with EAS + submit to Play Store

@@ -1,3 +1,4 @@
+import useAuthStore from "@/store/useAuthStore";
 import { useTheme } from "@/theme/ThemeContext";
 import React, { useState } from "react";
 import {
@@ -5,16 +6,17 @@ import {
   StyleSheet,
   Switch,
   Text,
+  TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-// ── Hardcoded data ───────────────────────────────────────────────────────────
+
 const USER_NAME = "Rafiq Ahmed";
 const USER_EMAIL = "rafiq@email.com";
 const MONTHLY_BUDGET = "৳20,000";
 
-// ── Icons (emoji-based, no extra lib needed) ─────────────────────────────────
+
 const SETTINGS_ROWS = [
   {
     id: "budget",
@@ -47,12 +49,11 @@ const SETTINGS_ROWS = [
   },
   { id: "logout", icon: "🚪", label: "Logout", danger: true },
 ];
-
-// ── Component ────────────────────────────────────────────────────────────────
 export default function ProfileScreen(): React.JSX.Element {
   const { isDark, theme, toggleTheme } = useTheme();
   const [notifications, setNotifications] = useState<boolean>(true);
   const [cloudSync, setCloudSync] = useState<boolean>(true);
+  const { signOut } = useAuthStore();
 
   const getToggleValue = (id: string): boolean => {
     if (id === "notifications") return notifications;
@@ -142,61 +143,45 @@ export default function ProfileScreen(): React.JSX.Element {
         >
           {SETTINGS_ROWS.map((row, index) => (
             <View key={row.id}>
-              <View
+              <TouchableOpacity  
                 style={[styles.settingRow, { backgroundColor: theme.rowBg }]}
+                onPress={() => {
+                  if (row.id === 'logout') signOut();
+                
+                }}
+                activeOpacity={row.danger ? 0.6 : 1}
               >
-                {/* Icon */}
-                <View
-                  style={[
-                    styles.iconBox,
-                    { backgroundColor: theme.accentSoft },
-                  ]}
-                >
+              
+                <View style={[styles.iconBox, { backgroundColor: theme.accentSoft }]}>
                   <Text style={styles.rowIcon}>{row.icon}</Text>
                 </View>
 
-                {/* Label */}
-                <Text
-                  style={[
-                    styles.rowLabel,
-                    { color: row.danger ? theme.danger : theme.text },
-                  ]}
-                >
+                
+                <Text style={[styles.rowLabel, { color: row.danger ? theme.danger : theme.text }]}>
                   {row.label}
                 </Text>
 
-                {/* Right side */}
+                {/* Right side — keep exactly as is */}
                 <View style={styles.rowRight}>
                   {row.toggle ? (
                     <Switch
                       value={getToggleValue(row.id)}
                       onValueChange={(val) => handleToggle(row.id, val)}
-                      trackColor={{
-                        false: theme.switchTrackFalse,
-                        true: theme.accent,
-                      }}
+                      trackColor={{ false: theme.switchTrackFalse, true: theme.accent }}
                       thumbColor="#FFFFFF"
                       ios_backgroundColor={theme.switchTrackFalse}
                     />
                   ) : row.value ? (
-                    <Text style={[styles.rowValue, { color: theme.subtext }]}>
-                      {row.value}
-                    </Text>
+                    <Text style={[styles.rowValue, { color: theme.subtext }]}>{row.value}</Text>
                   ) : null}
-
                   {row.chevron && (
-                    <Text style={[styles.chevron, { color: theme.subtext }]}>
-                      ›
-                    </Text>
+                    <Text style={[styles.chevron, { color: theme.subtext }]}>›</Text>
                   )}
                 </View>
-              </View>
+              </TouchableOpacity>  
 
-              {/* Divider (not on last item) */}
               {index < SETTINGS_ROWS.length - 1 && (
-                <View
-                  style={[styles.divider, { backgroundColor: theme.border }]}
-                />
+                <View style={[styles.divider, { backgroundColor: theme.border }]} />
               )}
             </View>
           ))}
@@ -206,7 +191,7 @@ export default function ProfileScreen(): React.JSX.Element {
   );
 }
 
-// ── Styles ───────────────────────────────────────────────────────────────────
+
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
@@ -223,7 +208,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
 
-  // Avatar card
+  
   avatarCard: {
     borderRadius: 20,
     borderWidth: 1,
@@ -255,7 +240,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
 
-  // Stats
+
   statsRow: {
     flexDirection: "row",
     gap: 10,
@@ -276,7 +261,6 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
 
-  // Settings
   sectionLabel: {
     fontSize: 11,
     fontWeight: "700",

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState } from 'react';
-import { DARK, LIGHT, Theme } from './Colors';
+import { DARK, LIGHT, Theme } from './colors';
 
 
 interface ThemeContextType {
