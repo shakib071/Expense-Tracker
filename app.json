@@ -39,6 +39,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "73137b1e-c114-4837-a093-0f87c77e4945"
+      }
+    },
+    "owner": "shakib071"
   }
 }
