@@ -17,31 +17,37 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function LoginScreen(): React.JSX.Element {
   const { theme, isDark } = useTheme();
-  const { signIn } = useAuthStore();
+  const { signIn, signInWithGoogle } = useAuthStore();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
 
   const handleLogin = async () => {
-  
     if (!email || !password) {
       setError("Please fill in all fields.");
       return;
     }
-
     setLoading(true);
     setError("");
-
     const err = await signIn(email.trim(), password);
-
     setLoading(false);
-
     if (err) {
-      setError(err); 
+      setError(err);
     } else {
-      router.replace("/(tabs)"); 
+      router.replace("/(tabs)");
+    }
+  };
+
+  const handleGoogle = async () => {
+    setGoogleLoading(true);
+    setError("");
+    const err = await signInWithGoogle();
+    setGoogleLoading(false);
+    if (err && err !== "Google login cancelled") {
+      setError(err);
     }
   };
 
@@ -58,7 +64,7 @@ export default function LoginScreen(): React.JSX.Element {
       >
         <View style={styles.container}>
 
-          {/* ── Logo / Title ── */}
+          {/* Logo / Title */}
           <View style={styles.topSection}>
             <View style={[styles.logoBox, { backgroundColor: theme.accent }]}>
               <Text style={styles.logoEmoji}>💸</Text>
@@ -71,7 +77,7 @@ export default function LoginScreen(): React.JSX.Element {
             </Text>
           </View>
 
-          {/* ── Form Card ── */}
+          {/* Form Card */}
           <View
             style={[
               styles.card,
@@ -92,10 +98,8 @@ export default function LoginScreen(): React.JSX.Element {
               </View>
             )}
 
-            {/* Email input */}
-            <Text style={[styles.label, { color: theme.subtext }]}>
-              Email
-            </Text>
+            {/* Email */}
+            <Text style={[styles.label, { color: theme.subtext }]}>Email</Text>
             <TextInput
               style={[
                 styles.input,
@@ -114,7 +118,7 @@ export default function LoginScreen(): React.JSX.Element {
               autoCorrect={false}
             />
 
-            {/* Password input */}
+            {/* Password */}
             <Text style={[styles.label, { color: theme.subtext }]}>
               Password
             </Text>
@@ -134,7 +138,7 @@ export default function LoginScreen(): React.JSX.Element {
               secureTextEntry
             />
 
-            {/* Login button */}
+            {/* Sign In button */}
             <TouchableOpacity
               style={[styles.btn, { backgroundColor: theme.accent }]}
               onPress={handleLogin}
@@ -147,9 +151,47 @@ export default function LoginScreen(): React.JSX.Element {
                 <Text style={styles.btnText}>Sign In</Text>
               )}
             </TouchableOpacity>
+
+            {/* Divider */}
+            <View style={styles.divider}>
+              <View
+                style={[styles.dividerLine, { backgroundColor: theme.border }]}
+              />
+              <Text style={[styles.dividerText, { color: theme.subtext }]}>
+                or
+              </Text>
+              <View
+                style={[styles.dividerLine, { backgroundColor: theme.border }]}
+              />
+            </View>
+
+            {/* Google button — INSIDE the card, below divider */}
+            <TouchableOpacity
+              style={[
+                styles.googleBtn,
+                {
+                  borderColor: theme.border,
+                  backgroundColor: theme.bg,
+                },
+              ]}
+              onPress={handleGoogle}
+              disabled={googleLoading}
+              activeOpacity={0.8}
+            >
+              {googleLoading ? (
+                <ActivityIndicator color={theme.text} />
+              ) : (
+                <>
+                  <Text style={styles.googleIcon}>G</Text>
+                  <Text style={[styles.googleText, { color: theme.text }]}>
+                    Continue with Google
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
           </View>
 
-          {/* ── Go to Signup ── */}
+          {/* Footer — signup link ONLY */}
           <View style={styles.footer}>
             <Text style={[styles.footerText, { color: theme.subtext }]}>
               Don't have an account?{" "}
@@ -174,10 +216,10 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 24,
     justifyContent: "center",
-    gap: 24,
+    gap: 20,
   },
 
- 
+  // Top
   topSection: {
     alignItems: "center",
     gap: 8,
@@ -202,12 +244,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 
-
+  // Card — contains ALL form elements including Google button
   card: {
     borderRadius: 20,
     borderWidth: 1,
     padding: 24,
-    gap: 4,
   },
   cardTitle: {
     fontSize: 22,
@@ -219,6 +260,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
 
+  // Error
   errorBox: {
     backgroundColor: "rgba(255,92,106,0.12)",
     borderRadius: 10,
@@ -230,7 +272,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
 
-
+  // Form
   label: {
     fontSize: 13,
     fontWeight: "500",
@@ -246,7 +288,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
 
- 
+  // Sign in button
   btn: {
     borderRadius: 14,
     paddingVertical: 15,
@@ -259,6 +301,43 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
+  // Divider
+  divider: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginVertical: 16,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+  },
+  dividerText: {
+    fontSize: 13,
+  },
+
+  // Google button
+  googleBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingVertical: 14,
+    width: "100%",
+  },
+  googleIcon: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#4285F4",
+  },
+  googleText: {
+    fontSize: 15,
+    fontWeight: "600",
+  },
+
+  // Footer — signup link only
   footer: {
     flexDirection: "row",
     justifyContent: "center",

@@ -18,18 +18,18 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function SignupScreen(): React.JSX.Element {
   const { theme, isDark } = useTheme();
-  const { signUp } = useAuthStore();
+  const { signUp, signInWithGoogle } = useAuthStore();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
   const handleSignup = async () => {
-  
     if (!name || !email || !password || !confirmPassword) {
       setError("Please fill in all fields.");
       return;
@@ -42,22 +42,28 @@ export default function SignupScreen(): React.JSX.Element {
       setError("Password must be at least 6 characters.");
       return;
     }
-
     setLoading(true);
     setError("");
-
     const err = await signUp(email.trim(), password);
-
     setLoading(false);
-
     if (err) {
       setError(err);
     } else {
-      setSuccess(true); 
+      setSuccess(true);
     }
   };
 
+  const handleGoogle = async () => {
+    setGoogleLoading(true);
+    setError("");
+    const err = await signInWithGoogle();
+    setGoogleLoading(false);
+    if (err && err !== "Google login cancelled") {
+      setError(err);
+    }
+  };
 
+  // Success screen
   if (success) {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
@@ -96,7 +102,7 @@ export default function SignupScreen(): React.JSX.Element {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          {/* ── Back button ── */}
+          {/* Back button */}
           <TouchableOpacity
             style={styles.backBtn}
             onPress={() => router.back()}
@@ -106,7 +112,7 @@ export default function SignupScreen(): React.JSX.Element {
             </Text>
           </TouchableOpacity>
 
-          {/* ── Title ── */}
+          {/* Title */}
           <View style={styles.topSection}>
             <View style={[styles.logoBox, { backgroundColor: theme.accent }]}>
               <Text style={styles.logoEmoji}>💸</Text>
@@ -119,7 +125,7 @@ export default function SignupScreen(): React.JSX.Element {
             </Text>
           </View>
 
-          {/* ── Form Card ── */}
+          {/* Form Card */}
           <View
             style={[
               styles.card,
@@ -154,9 +160,7 @@ export default function SignupScreen(): React.JSX.Element {
             />
 
             {/* Email */}
-            <Text style={[styles.label, { color: theme.subtext }]}>
-              Email
-            </Text>
+            <Text style={[styles.label, { color: theme.subtext }]}>Email</Text>
             <TextInput
               style={[
                 styles.input,
@@ -215,7 +219,7 @@ export default function SignupScreen(): React.JSX.Element {
               secureTextEntry
             />
 
-            {/* Signup button */}
+            {/* Create Account button */}
             <TouchableOpacity
               style={[styles.btn, { backgroundColor: theme.accent }]}
               onPress={handleSignup}
@@ -228,9 +232,47 @@ export default function SignupScreen(): React.JSX.Element {
                 <Text style={styles.btnText}>Create Account</Text>
               )}
             </TouchableOpacity>
+
+            {/* Divider */}
+            <View style={styles.divider}>
+              <View
+                style={[styles.dividerLine, { backgroundColor: theme.border }]}
+              />
+              <Text style={[styles.dividerText, { color: theme.subtext }]}>
+                or
+              </Text>
+              <View
+                style={[styles.dividerLine, { backgroundColor: theme.border }]}
+              />
+            </View>
+
+            {/* Google button — same as login page */}
+            <TouchableOpacity
+              style={[
+                styles.googleBtn,
+                {
+                  borderColor: theme.border,
+                  backgroundColor: theme.bg,
+                },
+              ]}
+              onPress={handleGoogle}
+              disabled={googleLoading}
+              activeOpacity={0.8}
+            >
+              {googleLoading ? (
+                <ActivityIndicator color={theme.text} />
+              ) : (
+                <>
+                  <Text style={styles.googleIcon}>G</Text>
+                  <Text style={[styles.googleText, { color: theme.text }]}>
+                    Continue with Google
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
           </View>
 
-          {/* ── Go to Login ── */}
+          {/* Footer — login link only */}
           <View style={styles.footer}>
             <Text style={[styles.footerText, { color: theme.subtext }]}>
               Already have an account?{" "}
@@ -258,20 +300,12 @@ const styles = StyleSheet.create({
     gap: 20,
   },
 
+  // Back
+  backBtn: { marginBottom: 8 },
+  backText: { fontSize: 15, fontWeight: "600" },
 
-  backBtn: {
-    marginBottom: 8,
-  },
-  backText: {
-    fontSize: 15,
-    fontWeight: "600",
-  },
-
-
-  topSection: {
-    alignItems: "center",
-    gap: 8,
-  },
+  // Top
+  topSection: { alignItems: "center", gap: 8 },
   logoBox: {
     width: 64,
     height: 64,
@@ -280,45 +314,24 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 4,
   },
-  logoEmoji: {
-    fontSize: 32,
-  },
-  appName: {
-    fontSize: 24,
-    fontWeight: "700",
-    letterSpacing: -0.5,
-  },
-  tagline: {
-    fontSize: 14,
-  },
+  logoEmoji: { fontSize: 32 },
+  appName: { fontSize: 24, fontWeight: "700", letterSpacing: -0.5 },
+  tagline: { fontSize: 14 },
 
+  // Card
+  card: { borderRadius: 20, borderWidth: 1, padding: 24 },
 
-  card: {
-    borderRadius: 20,
-    borderWidth: 1,
-    padding: 24,
-    gap: 4,
-  },
-
-
+  // Error
   errorBox: {
     backgroundColor: "rgba(255,92,106,0.12)",
     borderRadius: 10,
     padding: 12,
     marginBottom: 8,
   },
-  errorText: {
-    color: "#FF5C6A",
-    fontSize: 13,
-  },
+  errorText: { color: "#FF5C6A", fontSize: 13 },
 
-
-  label: {
-    fontSize: 13,
-    fontWeight: "500",
-    marginBottom: 6,
-    marginTop: 8,
-  },
+  // Form
+  label: { fontSize: 13, fontWeight: "500", marginBottom: 6, marginTop: 8 },
   input: {
     borderWidth: 1,
     borderRadius: 12,
@@ -328,31 +341,49 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
 
-
+  // Create account button
   btn: {
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: "center",
     marginTop: 16,
   },
-  btnText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "700",
-  },
+  btnText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
 
- 
+  // Divider
+  divider: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginVertical: 16,
+  },
+  dividerLine: { flex: 1, height: 1 },
+  dividerText: { fontSize: 13 },
+
+  // Google button
+  googleBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingVertical: 14,
+    width: "100%",
+  },
+  googleIcon: { fontSize: 16, fontWeight: "700", color: "#4285F4" },
+  googleText: { fontSize: 15, fontWeight: "600" },
+
+  // Footer
   footer: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
   },
   footerText: { fontSize: 14 },
-  footerLink: {
-    fontSize: 14,
-    fontWeight: "700",
-  },
+  footerLink: { fontSize: 14, fontWeight: "700" },
 
+  // Success
   successContainer: {
     flex: 1,
     alignItems: "center",
@@ -360,16 +391,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
     gap: 16,
   },
-  successEmoji: {
-    fontSize: 64,
-  },
-  successTitle: {
-    fontSize: 26,
-    fontWeight: "700",
-  },
-  successSub: {
-    fontSize: 15,
-    textAlign: "center",
-    lineHeight: 22,
-  },
+  successEmoji: { fontSize: 64 },
+  successTitle: { fontSize: 26, fontWeight: "700" },
+  successSub: { fontSize: 15, textAlign: "center", lineHeight: 22 },
 });

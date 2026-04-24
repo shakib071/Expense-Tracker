@@ -1,5 +1,6 @@
 🔵 Next Up — Core Features
 
+google login
 Add Expense screen — form with save (title, amount, category, date, note)
 SQLite setup — save expenses locally (create DB, insert, fetch, delete)
 Wire home screen to real data — replace hardcoded numbers with SQLite data
